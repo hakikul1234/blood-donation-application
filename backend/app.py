@@ -13,7 +13,7 @@ from routes.admin import admin_bp
 
 
 def create_app(config_name=None):
-    """Create Flask application"""
+    """Create and configure the Flask application."""
 
     if config_name is None:
         config_name = os.getenv("FLASK_ENV", "development")
@@ -23,7 +23,7 @@ def create_app(config_name=None):
     # Load configuration
     app.config.from_object(config[config_name])
 
-    # Initialize database (this should internally call db.init_app(app))
+    # Initialize database
     init_db(app)
 
     # Initialize JWT
@@ -75,10 +75,18 @@ def create_app(config_name=None):
     return app
 
 
+# =====================================================
+# WSGI application (Required for Gunicorn/Render)
+# =====================================================
+app = create_app()
+
+
+# =====================================================
+# Run locally
+# =====================================================
 if __name__ == "__main__":
-    app = create_app()
     app.run(
         host="0.0.0.0",
-        port=5000,
-        debug=True
+        port=int(os.getenv("PORT", 5000)),
+        debug=os.getenv("FLASK_ENV", "development") == "development"
     )
